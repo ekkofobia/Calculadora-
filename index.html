@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+  body {
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#e0c252;
+  }
+  .calculator {
+    background:#fff;
+    border-radius:30px;
+    padding:25px;
+    width:340px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+  }
+  .display {
+    background:#e3eae8;
+    border-radius:20px;
+    height:90px;
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    padding:0 25px;
+    font-size:2.5rem;
+    color:#333;
+    margin-bottom:20px;
+    overflow:hidden;
+    word-break:break-all;
+  }
+  .buttons {
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap:12px;
+  }
+  button {
+    border:none;
+    background:#eceff1;
+    border-radius:50px;
+    height:65px;
+    font-size:1.2rem;
+    cursor:pointer;
+    color:#333;
+    transition: transform 0.1s, background 0.2s;
+  }
+  button:active { transform: scale(0.95); }
+  button:hover { background:#dfe4e6; }
+  .equals {
+    grid-column: span 2;
+    background:#cfa311;
+    color:#fff;
+    border-radius:50px;
+  }
+  .equals:hover { background:#b8910f; }
+  .footer {
+    margin-top:18px;
+    display:flex;
+    justify-content:center;
+    gap:5px;
+    font-size:0.75rem;
+  }
+  .footer a {
+    display:flex;
+    align-items:center;
+    gap:5px;
+    color:#888;
+    text-decoration:none;
+  }
+
+  /* Overlay de planos */
+  .overlay {
+    position:fixed;
+    top:0; left:0; right:0; bottom:0;
+    background: #c8c8a9;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:999;
+    padding:20px;
+  }
+  .overlay.active { display:flex; }
+  .plans-container {
+    display:flex;
+    gap:8px;
+    flex-wrap:nowrap;
+    justify-content:center;
+    width:100%;
+    max-width:500px;
+    padding:0;
+  }
+  .plan-card {
+    background:#fff;
+    border-radius:16px;
+    padding:9px 7px;
+    width:33.33%;
+    min-width:0;
+    box-shadow:0 10px 25px rgba(0,0,0,0.1);
+    text-align:left;
+    position:relative;
+  }
+  .plan-card h2 {
+    font-size:0.85rem;
+    margin-bottom:1px;
+  }
+  .plan-card .sub {
+    color:#aaa;
+    font-size:0.5rem;
+    margin-bottom:5px;
+  }
+  .plan-card .price {
+    font-size:1rem;
+    font-weight:600;
+    margin-bottom:8px;
+    white-space:nowrap;
+  }
+  .plan-card .price span {
+    font-size:0.5rem;
+    font-weight:400;
+    color:#888;
+  }
+  .badge {
+    background:#e0a800;
+    color:#333;
+    font-size:0.5rem;
+    padding:1px 5px;
+    border-radius:20px;
+    position:absolute;
+    top:-8px;
+    right:8px;
+  }
+  .features {
+    list-style:none;
+    margin:5px 0 6px;
+  }
+  .features li {
+    display:flex;
+    align-items:center;
+    gap:3px;
+    font-size:0.5rem;
+    margin-bottom:3px;
+    color:#555;
+    line-height:1.1;
+  }
+  .features li.no { color:#bbb; }
+  .icon-yes { color:#e0a800; font-size:0.6rem; }
+  .icon-no { color:#e57373; font-size:0.6rem; }
+  .desc {
+    font-size:0.48rem;
+    color:#999;
+    margin-bottom:6px;
+    line-height:1.2;
+  }
+  .choose-btn {
+    width:100%;
+    padding:5px;
+    border:none;
+    border-radius:16px;
+    background:#1a1a1a;
+    color:#fff;
+    font-weight:500;
+    font-size:0.55rem;
+    cursor:pointer;
+  }
+  .plan-card.studio .choose-btn { background:#1a1a1a; }
+  .plan-card.starter .choose-btn { background:#e0a800; color:#333; }
+  .plan-card.pro .choose-btn { background:#1a1a1a; }
+
+  .close-btn {
+    position:absolute;
+    top:20px;
+    right:20px;
+    background:#1a1a1a;
+    color:#fff;
+    border:none;
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    font-size:1.2rem;
+    cursor:pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="calculator">
+  <div class="display" id="display">0</div>
+  <div class="buttons">
+    <button onclick="clearAll()">clr</button>
+    <button onclick="deleteLast()">DEL</button>
+    <button onclick="appendOp('%')">%</button>
+    <button onclick="appendOp('/')">/</button>
+
+    <button onclick="appendNum('7')">7</button>
+    <button onclick="appendNum('8')">8</button>
+    <button onclick="appendNum('9')">9</button>
+    <button onclick="appendOp('*')">*</button>
+
+    <button onclick="appendNum('4')">4</button>
+    <button onclick="appendNum('5')">5</button>
+    <button onclick="appendNum('6')">6</button>
+    <button onclick="appendOp('-')">-</button>
+
+    <button onclick="appendNum('1')">1</button>
+    <button onclick="appendNum('2')">2</button>
+    <button onclick="appendNum('3')">3</button>
+    <button onclick="appendOp('+')">+</button>
+
+    <button onclick="appendNum('.')">.</button>
+    <button onclick="appendNum('0')">0</button>
+    <button class="equals" onclick="calculate()">=</button>
+  </div>
+  <div class="footer">
+    Criado por
+    <a href="https://www.instagram.com/iae.morenim" target="_blank">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#555" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+      </svg>
+      iae.morenim
+    </a>
+  </div>
+</div>
+
+<!-- Overlay de planos -->
+<div class="overlay" id="overlay">
+  <button class="close-btn" onclick="closeOverlay()">×</button>
+  <div class="plans-container">
+
+    <div class="plan-card studio">
+      <h2>Studio</h2>
+      <div class="sub">Ideal para equipes e agências</div>
+      <div class="price">R$199,90 <span>/mês</span></div>
+      <button class="choose-btn" onclick="window.open('https://wa.me/5574988534600', '_blank')">Escolher</button>
+    </div>
+
+    <div class="plan-card starter">
+      <h2>Starter</h2>
+      <div class="badge">+ escolhido</div>
+      <div class="sub">Perfeito para começar</div>
+      <div class="price">R$49,90 <span>/mês</span></div>
+      <button class="choose-btn" onclick="window.open('https://wa.me/5574988534600', '_blank')">Escolher</button>
+    </div>
+
+    <div class="plan-card pro">
+      <h2>Pro</h2>
+      <div class="sub">Perfeito para começar</div>
+      <div class="price">R$49,90 <span>/mês</span></div>
+      <button class="choose-btn" onclick="window.open('https://wa.me/5574988534600', '_blank')">Escolher</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let display = document.getElementById('display');
+let current = '0';
+let resultShown = false;
+
+function updateDisplay() {
+  display.textContent = current;
+}
+
+function clearAll() {
+  current = '0';
+  resultShown = false;
+  updateDisplay();
+}
+
+function deleteLast() {
+  if (resultShown) { clearAll(); return; }
+  current = current.slice(0, -1);
+  if (current === '' || current === '-') current = '0';
+  updateDisplay();
+}
+
+function appendNum(num) {
+  if (resultShown) {
+    current = num === '.' ? '0.' : num;
+    resultShown = false;
+  } else {
+    if (current === '0' && num !== '.') {
+      current = num;
+    } else {
+      if (num === '.' && current.split(/[\+\-\*\/]/).pop().includes('.')) return;
+      current += num;
+    }
+  }
+  updateDisplay();
+}
+
+function appendOp(op) {
+  resultShown = false;
+  let lastChar = current[current.length - 1];
+  if (['+','-','*','/','%'].includes(lastChar)) {
+    current = current.slice(0, -1) + op;
+  } else {
+    current += op;
+  }
+  updateDisplay();
+}
+
+function calculate() {
+  document.getElementById('overlay').classList.add('active');
+}
+
+function closeOverlay() {
+  document.getElementById('overlay').classList.remove('active');
+}
+</script>
+
+</body>
+</html>
